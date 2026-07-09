@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+
+<title>Loan App</title>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+
+background:#16CFC3;
+display:flex;
+justify-content:center;
+align-items:center;
+min-height:100vh;
+overflow:hidden;
+
+}
+
+.container{
+
+width:390px;
+max-width:95%;
+
+}
+
+.page{
+
+display:none;
+
+}
+
+.active{
+
+display:block;
+
+}
+
+h1{
+
+text-align:center;
+color:white;
+margin-bottom:25px;
+font-size:32px;
+
+}
+
+.card{
+
+height:185px;
+border-radius:22px;
+padding:22px;
+margin-bottom:20px;
+cursor:pointer;
+display:flex;
+flex-direction:column;
+justify-content:flex-end;
+color:white;
+box-shadow:0 15px 35px rgba(0,0,0,.25);
+transition:.35s;
+
+}
+
+.card:hover{
+
+transform:translateY(-6px) scale(1.03);
+
+}
+
+.blue{
+
+background:linear-gradient(135deg,#0F5BFF,#43B7FF);
+
+}
+
+.black{
+
+background:linear-gradient(135deg,#111,#555);
+
+}
+
+.purple{
+
+background:linear-gradient(135deg,#701DFF,#BD70FF);
+
+}
+
+.number{
+
+font-size:24px;
+letter-spacing:2px;
+
+}
+
+.box{
+
+background:white;
+padding:25px;
+border-radius:22px;
+box-shadow:0 15px 35px rgba(0,0,0,.25);
+
+}
+
+label{
+
+font-size:18px;
+font-weight:bold;
+
+}
+
+.value{
+
+font-size:34px;
+font-weight:bold;
+color:#16CFC3;
+margin:10px 0 18px;
+
+}
+
+input[type=range]{
+
+width:100%;
+
+}
+
+button{
+
+width:100%;
+padding:16px;
+margin-top:30px;
+border:none;
+border-radius:14px;
+background:#16CFC3;
+color:white;
+font-size:20px;
+font-weight:bold;
+cursor:pointer;
+
+}
+button:hover{
+transform:scale(1.03);
+}
+
+.resultCard{
+height:220px;
+border-radius:22px;
+padding:25px;
+display:flex;
+flex-direction:column;
+justify-content:flex-end;
+background:linear-gradient(135deg,#0F5BFF,#43B7FF);
+color:white;
+box-shadow:0 15px 35px rgba(0,0,0,.25);
+}
+
+.resultNumber{
+font-size:24px;
+letter-spacing:2px;
+margin-bottom:40px;
+}
+
+.resultAmount{
+font-size:54px;
+font-weight:bold;
+text-align:center;
+width:100%;
+margin-bottom:20px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- PAGE 1 -->
+
+<div id="page1" class="page active">
+
+<h1>Select Your Card</h1>
+
+<div class="card blue" onclick="selectCard('4314 •••• •••• 1234')">
+<div class="number">4314 •••• •••• 1234</div>
+</div>
+
+<div class="card black" onclick="selectCard('5278 •••• •••• 6543')">
+<div class="number">5278 •••• •••• 6543</div>
+</div>
+
+<div class="card purple" onclick="selectCard('4008 •••• •••• 9876')">
+<div class="number">4008 •••• •••• 9876</div>
+</div>
+
+</div>
+<!-- PAGE 2 -->
+
+<div id="page2" class="page">
+
+<div class="box">
+
+<h2 id="cardNumber"></h2>
+
+<br><br>
+
+<label>Amount</label>
+
+<div class="value">
+<span id="amountValue">1000</span>
+</div>
+
+<input
+type="range"
+id="amount"
+min="1000"
+max="100000"
+step="500"
+value="1000">
+
+<br><br>
+
+<label>Months</label>
+
+<div class="value">
+<span id="monthsValue">3</span>
+</div>
+
+<input
+type="range"
+id="months"
+min="3"
+max="12"
+step="1"
+value="3">
+
+<button onclick="finishLoan()">
+Done
+</button>
+
+</div>
+
+</div>
+
+<!-- PAGE 3 -->
+
+<div id="page3" class="page">
+
+<div class="resultCard">
+
+<div id="finalCard" class="resultNumber"></div>
+
+<div id="finalAmount" class="resultAmount">
+0
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+let selectedCard = "";
+
+amount.oninput = function(){
+amountValue.innerHTML = this.value;
+}
+
+months.oninput = function(){
+monthsValue.innerHTML = this.value;
+
+}
+function selectCard(card){
+
+selectedCard = card;
+
+document.getElementById("cardNumber").innerHTML = card;
+
+document.getElementById("page1").classList.remove("active");
+document.getElementById("page2").classList.add("active");
+
+}
+
+function finishLoan(){
+
+document.getElementById("page2").classList.remove("active");
+document.getElementById("page3").classList.add("active");
+
+document.getElementById("finalCard").innerHTML = selectedCard;
+
+let target = parseInt(document.getElementById("amount").value);
+
+document.getElementById("finalAmount").innerHTML = "0";
+
+let current = 0;
+
+let timer = setInterval(function(){
+
+current += Math.ceil(target / 100);
+
+if(current >= target){
+
+current = target;
+
+clearInterval(timer);
+
+}
+
+document.getElementById("finalAmount").innerHTML =
+current.toLocaleString();
+
+},20);
+
+startConfetti();
+
+}
+function startConfetti(){
+
+const end = Date.now() + 6000;
+
+(function frame(){
+
+confetti({
+particleCount:4,
+angle:60,
+spread:70,
+origin:{x:0}
+});
+
+confetti({
+particleCount:4,
+angle:120,
+spread:70,
+origin:{x:1}
+});
+
+if(Date.now() < end){
+requestAnimationFrame(frame);
+}
+
+})();
+
+}
+
+</script>
+
+</body>
+</html>
